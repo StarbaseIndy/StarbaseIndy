@@ -69,7 +69,7 @@ function generateHTML(label, data) {
 
 function main() {
   if (process.argv.length < 3) {
-    console.error('Error: You must specify a the vendor CSV file.');
+    console.error('Error: You must specify the vendor CSV file.');
     console.error('Usage: <Vendor.CSV>');
     process.exit(-1);
   }

@@ -5,25 +5,7 @@ const Wreck = require('wreck');
 const Fs = require('fs');
 const Promise = require('bluebird');
 
-const key = '1Qe_AiFvB7wAiCXkb2jhXAN6kA8tBbY0_FTpJz2rXXhs';
-const config = [
-  {
-    key,
-    gid: 0,
-    path: '../data',
-    name: 'program',
-  },
-  {
-    key,
-    gid: 958660582,
-    path: '../data',
-    name: 'people',
-  }
-];
-
-// ====================================================================
-// No need to touch anything below this line
-// ====================================================================
+const config = require('./config.json');
 
 // TODO: Use Google APIs to read the spreadsheet directly, and not download/parse the CSV
 
