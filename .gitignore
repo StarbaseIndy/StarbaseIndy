@@ -18,3 +18,5 @@ SquareSpace/output/*
 !SquareSpace/blanks/*
 
 Square/square_report_*.txt
+
+scripts/secrets/*.json

@@ -22,7 +22,17 @@ node ".\$year\util2\parseVendorsForProgramGuide.js" .\path\to\vendors.csv
 
 The data generator reads spreadsheet settings from the selected year's `util2/config.json`. Use the pocket schedule launcher where present to apply that year's room presets. Where the vendor parser is available, its CSV input path is relative to your working directory and it writes `vendors.html` to the selected year's `util2` directory. The standalone pocket schedule archive has no `util2` launcher.
 
-The launchers use the [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.8), pinned in [`scripts/package.json`](./scripts/package.json) and its lockfile. The cloud publisher uses the same generator. When upgrading, update the exact release tarball and lockfile in both `scripts/` and [`CloudFormation/konopas-publish/src/`](./CloudFormation/konopas-publish/src/). Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
+The local year commands download CSV anonymously by default. No Google sign-in, Desktop OAuth JSON, or per-operator setup is needed, but every source must allow anonymous downloads. Making a spreadsheet anonymously readable exposes the source data, not just the columns used by the guide.
+
+For private sheets, use the web publisher or opt into local Google sign-in. Set up a Desktop client using the [KonOpas instructions](https://github.com/dpmott/konopas#nodejs-utilities), then run:
+
+```powershell
+node ".\$year\util2\index.js" --google-oauth-client "$env:LOCALAPPDATA\konopas\google-desktop.json"
+```
+
+Keep the client JSON outside Git. The option is only for local generation; the web publisher uses its own Web OAuth client.
+
+The launchers and authenticated cloud publisher use the same [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.9). When upgrading, update the release tarball pin and lockfile in both [`scripts/`](./scripts/) and [`CloudFormation/konopas-publish/src/`](./CloudFormation/konopas-publish/src/). Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
 
 To check for dependency updates, run `npm outdated --prefix .\scripts` from the repository root.
 
@@ -37,7 +47,7 @@ GitHub Pages serves the checked-in files directly. Run the shared refresh from t
 bash scripts/refresh-konopas-assets.sh
 ```
 
-The refresh command verifies the pinned [KonOpas release ZIP](https://github.com/dpmott/konopas/releases/tag/v0.9.8) and copies its entire `dist/` tree into the shared `assets/konopas/<version>/` directory. Only `dist/` is copied into the repository; release tooling stays out. Commit the versioned directory so GitHub Pages can serve the assets without a build. All interactive guides reference the shared runtime in `index.html` and `konopas.appcache`. The standalone pocket schedule archive does not use KonOpas.
+The refresh command verifies the pinned [KonOpas release ZIP](https://github.com/dpmott/konopas/releases/tag/v0.9.9) and copies its entire `dist/` tree into the shared `assets/konopas/<version>/` directory. Only `dist/` is copied into the repository; release tooling stays out. Commit the versioned directory so GitHub Pages can serve the assets without a build. All interactive guides reference the shared runtime in `index.html` and `konopas.appcache`. The standalone pocket schedule archive does not use KonOpas.
 
 Refreshing does not edit any event files. To upgrade, update the version and SHA-256 in the refresh script together, then update the URLs in the HTML and app-cache manifest of each guide you want to upgrade. Update the runtime path in [`scripts/create-year.js`](./scripts/create-year.js) for future guides. Keep any version still referenced by an event.
 
@@ -60,5 +70,5 @@ The command needs only Node.js and refuses to overwrite an existing year. It wri
 1. Fill in dates, venue, and other event details in the new `index.html`. Add this year's vendor content, presenter photos, map, and QR code as needed. No content or media is copied from last year.
 2. Follow [Run the event utilities](#run-the-event-utilities) to replace the empty program and people files with spreadsheet data. For a pocket schedule, set any event-specific room filters in `util2/genPocketSchedule.sh` or pass them as arguments.
 3. Commit the new year's `util2/config.json` to the publishing branch, then [register the convention and year](./CloudFormation/README.md#writing-the-configuration) with the publishing Lambda. The spreadsheet settings are read from Git; registering a year or changing its spreadsheet settings does not require a stack deployment.
-4. Review the guide, then check it on GitHub Pages at `https://starbaseindy.github.io/StarbaseIndy/YYYY/` and test publishing via that year's `publish.html`.
+4. Review the guide, then check it on GitHub Pages at `https://starbaseindy.github.io/StarbaseIndy/YYYY/`. The year's `publish.html` opens the publisher: sign in with Google, grant access to the configured sheets if prompted, and explicitly click **Publish guide**. The source spreadsheet can be private, but the generated guide is public.
 

@@ -1,10 +1,10 @@
 'use strict';
 
 const Octokat = require('octokat');
-const generateData = require('./generate-data');
+const { generateData, parseSheetConfig } = require('./generate-data');
 
 
-async function updateKonopasFiles(config) {
+async function loadPublishTarget(config) {
   const octo = new Octokat({ token: config.github.token });
   const repo = octo.repos(config.github.username, config.github.reponame);
   const subdir = config.repository.subdir.replace(/(.*[^/])[/]?$/, '$1/');
@@ -13,7 +13,11 @@ async function updateKonopasFiles(config) {
   const main = await repo.git.refs(branch).fetch();
   const ref = main.object.sha;
   const configText = await repo.contents(`${subdir}util2/config.json`).read({ ref });
-  const generated = await generateData(configText);
+  return { repo, subdir, main, ref, sheets: parseSheetConfig(configText) };
+}
+
+async function updateKonopasFiles({ repo, subdir, main, ref, sheets }, accessToken) {
+  const generated = await generateData(sheets, accessToken);
   const files = generated.map(({ name, content }) => ({ path: `${subdir}data/${name}`, content }));
   const { items: yearEntries } = await repo.contents(subdir.replace(/\/$/, '')).fetch({ ref });
   const dataDir = yearEntries.find(entry => entry.name === 'data' && entry.type === 'dir');
@@ -53,5 +57,6 @@ async function updateKonopasFiles(config) {
 }
 
 module.exports = {
+  loadPublishTarget,
   updateKonopasFiles,
 }

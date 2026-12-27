@@ -3,7 +3,7 @@ const path = require('path');
 
 const repo = path.resolve(__dirname, '..');
 const templates = path.join(__dirname, 'templates', 'year');
-const konopasAssets = '../assets/konopas/0.9.8';
+const konopasAssets = '../assets/konopas/0.9.9';
 const branding = '../assets/branding/default';
 
 function createYear(args) {

@@ -2,10 +2,10 @@
 set -euo pipefail
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-version=0.9.8
+version=0.9.9
 asset_dir="$repo_dir/assets/konopas/$version"
 url="https://github.com/dpmott/konopas/releases/download/v$version/konopas-$version.zip"
-sha256=2b67fac493f0e4899801cea1ad1f92e7263c94b6b6425698a0d58675b1c5cdfb
+sha256=956599dabdaead21dc1b779bc564d83d8f4ae8b1cccbfd2afcf64d316f78ee5f
 tmp_dir=$(mktemp -d)
 trap 'find "$tmp_dir" -depth -delete' EXIT
 

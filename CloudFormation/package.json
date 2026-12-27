@@ -16,11 +16,15 @@
     "prestart-local": "cd konopas-publish/src && npm install",
     "start-local": "cd konopas-publish && sam local start-api --profile dpmott --env-vars local-env.json --template template.yaml",
     "lint": "eslint .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test \"konopas-publish/test/*.test.js\""
   },
   "author": "dpmott@gmail.com",
   "license": "MIT",
   "dependencies": {
+    "@aws-crypto/sha256-js": "^5",
+    "@aws-sdk/credential-provider-node": "^3",
+    "@smithy/protocol-http": "^5",
+    "@smithy/signature-v4": "^5",
     "@hapi/wreck": "^18.1.4"
   },
   "devDependencies": {

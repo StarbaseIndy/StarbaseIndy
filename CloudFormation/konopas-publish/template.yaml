@@ -11,6 +11,25 @@ Globals:
     Timeout: 30
     Runtime: nodejs24.x
 
+Parameters:
+  ConfigTableName:
+    Type: String
+    Default: ConfigTable
+    AllowedPattern: '[A-Za-z0-9_.-]{3,255}'
+    Description: Physical DynamoDB table name. Use a unique name for each staging stack.
+  GoogleClientId:
+    Type: String
+  GoogleClientSecret:
+    Type: String
+    NoEcho: true
+  GooglePublishUrl:
+    Type: String
+    Description: Exact HTTPS /Prod/publish URL registered as a Google OAuth redirect URI.
+  PublishSessionKey:
+    Type: String
+    NoEcho: true
+    Description: Base64-encoded random 32-byte encryption key.
+
 Resources:
   PublishFunction:
     Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
@@ -23,12 +42,21 @@ Resources:
       Environment:
         Variables:
           TABLE_NAME: !Ref ConfigTable
+          GOOGLE_CLIENT_ID: !Ref GoogleClientId
+          GOOGLE_CLIENT_SECRET: !Ref GoogleClientSecret
+          GOOGLE_PUBLISH_URL: !Ref GooglePublishUrl
+          PUBLISH_SESSION_KEY: !Ref PublishSessionKey
       Events:
         Publish:
           Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
           Properties:
             Path: /publish
             Method: get
+        PublishWrite:
+          Type: Api
+          Properties:
+            Path: /publish
+            Method: post
 
   ConfigurationFunction:
     Type: AWS::Serverless::Function
@@ -47,11 +75,14 @@ Resources:
           Properties:
             Path: /configuration
             Method: post
+            Auth:
+              Authorizer: AWS_IAM
+              InvokeRole: NONE
 
   ConfigTable:
     Type: AWS::Serverless::SimpleTable
     Properties:
-      TableName: ConfigTable
+      TableName: !Ref ConfigTableName
       SSESpecification:
         SSEEnabled: true
       PrimaryKey:

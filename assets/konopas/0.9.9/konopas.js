@@ -16,47 +16,73 @@
  * @license
  */
 "use strict";
-(function(G){G['i18n']={lc:{"en":function(n){return n===1?"one":"other"}},
-c:function(d,k){if(!d)throw new Error("MessageFormat: Data required for '"+k+"'.")},
-n:function(d,k,o){if(isNaN(d[k]))throw new Error("MessageFormat: '"+k+"' isn't a number.");return d[k]-(o||0)},
-v:function(d,k){i18n.c(d,k);return d[k]},
-p:function(d,k,o,l,p){i18n.c(d,k);return d[k] in p?p[d[k]]:(k=i18n.lc[l](d[k]-o),k in p?p[k]:p.other)},
-s:function(d,k,p){i18n.c(d,k);return d[k] in p?p[d[k]]:p.other}}
-i18n["en"]={
-"Program":function(d){return "Program"},
-"weekday_n":function(d){return i18n.p(d,"N",0,"en",{"0":"Sunday","1":"Monday","2":"Tuesday","3":"Wednesday","4":"Thursday","5":"Friday","6":"Saturday","other":"???"})},
-"weekday_short_n":function(d){return i18n.p(d,"N",0,"en",{"0":"Sun","1":"Mon","2":"Tue","3":"Wed","4":"Thu","5":"Fri","6":"Sat","other":"???"})},
-"month_n":function(d){return i18n.p(d,"N",0,"en",{"0":"January","1":"February","2":"March","3":"April","4":"May","5":"June","6":"July","7":"August","8":"September","9":"October","10":"November","11":"December","other":"???"})},
-"time_diff":function(d){return i18n.v(d,"T")+" "+i18n.p(d,"T_UNIT",0,"en",{"0":"seconds","1":"minutes","2":"hours","3":"days","4":"weeks","5":"months","6":"years","other":"???"})+" "+i18n.s(d,"T_PAST",{"true":"ago","other":"from now"})},
-"search_example":function(d){return "For example, you could try <b>"+i18n.v(d,"X")+"</b>"},
-"no_ko_id":function(d){return "No ID set! Please assign konopas_set.id a unique identifier."},
-"old_browser":function(d){return "Unfortunately, your browser doesn't support some of the Javascript features required by KonOpas. To use, please try a different browser."},
-"item_not_found":function(d){return "Program id <b>"+i18n.v(d,"ID")+"</b> not found!"},
-"item_tags":function(d){return i18n.s(d,"T",{"tags":"Tags","track":"Track","type":"Type","other":i18n.v(d,"T")})},
-"star_export_this":function(d){return "Your current selection is encoded in <a href=\""+i18n.v(d,"THIS")+"\" target=\"_blank\">this page's URL</a>, which you may open elsewhere to share your selection."},
-"star_export_share":function(d){return "For easier sharing, you can also generate a <a href=\""+i18n.v(d,"SHORT")+"\">shorter link</a> or a <a href=\""+i18n.v(d,"QR")+"\">QR code</a>."},
-"star_import_this":function(d){return "Your previously selected items are shown with a highlighted interior, while those imported via <a href=\""+i18n.v(d,"THIS")+"\">this link</a> have a highlighted border."},
-"star_import_diff":function(d){return "Your previous selection "+i18n.p(d,"PREV",0,"en",{"0":"was empty","one":"had one item","other":"had "+i18n.n(d,"PREV")+" items"})+", and the imported selection has "+i18n.p(d,"NEW",0,"en",{"0":"no new items","one":"one new item","other":i18n.n(d,"NEW")+" new items"})+" "+i18n.p(d,"SAME",0,"en",{"0":"","one":"and one which was already selected","other":"and "+i18n.n(d,"SAME")+" which were already selected"})+"."},
-"star_import_bad":function(d){return i18n.p(d,"BAD",0,"en",{"0":"","one":"One of the imported items had an invalid ID.","other":i18n.n(d,"BAD")+" of the imported items had invalid IDs."})},
-"star_set":function(d){return "Set my selection to the imported selection"},
-"add_n":function(d){return "add "+i18n.v(d,"N")},
-"discard_n":function(d){return "discard "+i18n.v(d,"N")},
-"star_add":function(d){return "Add the "+i18n.p(d,"N",0,"en",{"one":"new item","other":i18n.n(d,"N")+" new items"})+" to my selection"},
-"star_export_link":function(d){return "<a href=\""+i18n.v(d,"URL")+"\">Export selection</a> ("+i18n.p(d,"N",0,"en",{"one":"one item","other":i18n.n(d,"N")+" items"})+")"},
-"star_hint":function(d){return "To \"star\" a program item, click on the square next to it. Your selections will be remembered, and shown in this view. You currently don't have any program items selected, so this list is empty."},
-"star_no_memory":function(d){return i18n.s(d,"WHY",{"FFcookies":"It looks like you're using a Firefox browser with cookies disabled, so ","IOSprivate":"It looks like you're using an iOS or Safari browser in private mode, so ","other":"For some reason,"})+" your <a href=\"http://en.wikipedia.org/wiki/Web_storage\">localStorage</a> is not enabled, and therefore your selection will not be remembered between sessions. "+i18n.s(d,"SERVER",{"true":"Please <span class=\"js-link\" onclick=\"var e=_el('login-popup-link');if(e)e.click();\">login</span> to enable persistent storage.","other":""})},
-"filter_sum_id":function(d){return "Listing "+i18n.p(d,"N",0,"en",{"one":"one item: "+i18n.v(d,"TITLE"),"other":i18n.n(d,"N")+" items with id "+i18n.v(d,"ID")})},
-"filter_sum":function(d){return "Listing "+i18n.p(d,"N",0,"en",{"one":"one","other":i18n.v(d,"ALL")+" "+i18n.n(d,"N")})+" "+i18n.s(d,"LIVE",{"undefined":"","other":"current and future"})+" "+i18n.v(d,"TAG")+" "+i18n.p(d,"N",0,"en",{"one":"item","other":"items"})+" "+i18n.s(d,"DAY",{"undefined":"","other":"on "+i18n.v(d,"DAY")+" "+i18n.s(d,"TIME",{"undefined":"","other":"after "+i18n.v(d,"TIME")})})+" "+i18n.s(d,"AREA",{"undefined":"","other":"in "+i18n.v(d,"AREA")})+" "+i18n.s(d,"Q",{"undefined":"","other":"matching the query "+i18n.v(d,"Q")})},
-"day_link":function(d){return "Show "+i18n.v(d,"N")+" matching items from "+i18n.p(d,"D",0,"en",{"0":"Sunday","1":"Monday","2":"Tuesday","3":"Wednesday","4":"Thursday","5":"Friday","6":"Saturday","other":"???"})},
-"hidden_link":function(d){return "Show "+i18n.v(d,"N")+" more matching items with an end time before "+i18n.v(d,"T")+" on "+i18n.p(d,"D",0,"en",{"0":"Sunday","1":"Monday","2":"Tuesday","3":"Wednesday","4":"Thursday","5":"Friday","6":"Saturday","other":"???"})},
-"server_cmd_fail":function(d){return "The command \""+i18n.v(d,"CMD")+"\" failed."},
-"post_author":function(d){return i18n.v(d,"N")+" posted…"},
-"ical_login":function(d){return "To make your selection available in external calendars, please <span class=\"js-link\" onclick=\"var e=_el('login-popup-link');if(e)e.click();\">login</span>."},
-"ical_link":function(d){return "Your selection is available as an iCal (.ics) calendar at:"},
-"ical_hint":function(d){return "Note that changes you make in this guide may not show up immediately in your external calendar software."},
-"ical_make":function(d){return "To view your selection in your calendar app, you may also <br class=\"wide-only\">"+i18n.v(d,"A_TAG")+"make it available</a> in iCal (.ics) calendar format"},
-"login_why":function(d){return "Once you've verified your e-mail address, you'll be able to sync your data between different clients (including external calendars). After signing in, no information will be transmitted to these external services."}}
-})(this);
+
+var en = function(n, ord
+) {
+  var s = String(n).split('.'), v0 = !s[1], t0 = Number(s[0]) == n,
+      n10 = t0 && s[0].slice(-1), n100 = t0 && s[0].slice(-2);
+  if (ord) return (n10 == 1 && n100 != 11) ? 'one'
+      : (n10 == 2 && n100 != 12) ? 'two'
+      : (n10 == 3 && n100 != 13) ? 'few'
+      : 'other';
+  return (n == 1 && v0) ? 'one' : 'other';
+};
+var plural = function (value, offset, lcfunc, data, isOrdinal) {
+  if ({}.hasOwnProperty.call(data, value)) return data[value];
+  if (offset) value -= offset;
+  var key = lcfunc(value, isOrdinal);
+  return key in data ? data[key] : data.other;
+};
+var select = function (value, data) {
+  return {}.hasOwnProperty.call(data, value) ? data[value] : data.other;
+};
+var number = function (value, name, offset) {
+  if (!offset) return value;
+  if (isNaN(value)) throw new Error("Can't apply offset:" + offset + ' to argument `' + name + '` with non-numerical value ' + JSON.stringify(value) + '.');
+  return value - offset;
+};
+
+(function (root, G) {
+  if (typeof define === "function" && define.amd) { define(G); }
+  else if (typeof exports === "object") { module.exports = G; }
+  else { root.i18n = G; }
+})(this, {
+  en: {
+    Program: function(d) { return "Program"; },
+    weekday_n: function(d) { return plural(d.N, 0, en, { "0": "Sunday", "1": "Monday", "2": "Tuesday", "3": "Wednesday", "4": "Thursday", "5": "Friday", "6": "Saturday", other: "???" }); },
+    weekday_short_n: function(d) { return plural(d.N, 0, en, { "0": "Sun", "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", other: "???" }); },
+    month_n: function(d) { return plural(d.N, 0, en, { "0": "January", "1": "February", "2": "March", "3": "April", "4": "May", "5": "June", "6": "July", "7": "August", "8": "September", "9": "October", "10": "November", "11": "December", other: "???" }); },
+    time_diff: function(d) { return d.T + " " + plural(d.T_UNIT, 0, en, { "0": "seconds", "1": "minutes", "2": "hours", "3": "days", "4": "weeks", "5": "months", "6": "years", other: "???" }) + " " + select(d.T_PAST, { true: "ago", other: "from now" }); },
+    search_example: function(d) { return "For example, you could try <b>" + d.X + "</b>"; },
+    no_ko_id: function(d) { return "No ID set! Please assign konopas_set.id a unique identifier."; },
+    old_browser: function(d) { return "Unfortunately, your browser doesn't support some of the Javascript features required by KonOpas. To use, please try a different browser."; },
+    item_not_found: function(d) { return "Program id <b>" + d.ID + "</b> not found!"; },
+    item_tags: function(d) { return select(d.T, { tags: "Tags", track: "Track", type: "Type", other: d.T }); },
+    star_export_this: function(d) { return "Your current selection is encoded in <a href=\"" + d.THIS + "\" target=\"_blank\">this page's URL</a>, which you may open elsewhere to share your selection."; },
+    star_export_share: function(d) { return "For easier sharing, you can also generate a <a href=\"" + d.SHORT + "\">shorter link</a> or a <a href=\"" + d.QR + "\">QR code</a>."; },
+    star_import_this: function(d) { return "Your previously selected items are shown with a highlighted interior, while those imported via <a href=\"" + d.THIS + "\">this link</a> have a highlighted border."; },
+    star_import_diff: function(d) { return "Your previous selection " + plural(d.PREV, 0, en, { "0": "was empty", one: "had one item", other: "had " + number(d.PREV, "PREV") + " items" }) + ", and the imported selection has " + plural(d.NEW, 0, en, { "0": "no new items", one: "one new item", other: number(d.NEW, "NEW") + " new items" }) + " " + plural(d.SAME, 0, en, { "0": "", one: "and one which was already selected", other: "and " + number(d.SAME, "SAME") + " which were already selected" }) + "."; },
+    star_import_bad: function(d) { return plural(d.BAD, 0, en, { "0": "", one: "One of the imported items had an invalid ID.", other: number(d.BAD, "BAD") + " of the imported items had invalid IDs." }); },
+    star_set: function(d) { return "Set my selection to the imported selection"; },
+    add_n: function(d) { return "add " + d.N; },
+    discard_n: function(d) { return "discard " + d.N; },
+    star_add: function(d) { return "Add the " + plural(d.N, 0, en, { one: "new item", other: number(d.N, "N") + " new items" }) + " to my selection"; },
+    star_export_link: function(d) { return "<a href=\"" + d.URL + "\">Export selection</a> (" + plural(d.N, 0, en, { one: "one item", other: number(d.N, "N") + " items" }) + ")"; },
+    star_hint: function(d) { return "To \"star\" a program item, click on the square next to it. Your selections will be remembered, and shown in this view. You currently don't have any program items selected, so this list is empty."; },
+    star_no_memory: function(d) { return select(d.WHY, { FFcookies: "It looks like you're using a Firefox browser with cookies disabled, so ", IOSprivate: "It looks like you're using an iOS or Safari browser in private mode, so ", other: "For some reason," }) + " your <a href=\"http://en.wikipedia.org/wiki/Web_storage\">localStorage</a> is not enabled, and therefore your selection will not be remembered between sessions. " + select(d.SERVER, { true: "Please <span class=\"js-link\" onclick=\"var e=_el('login-popup-link');if(e)e.click();\">login</span> to enable persistent storage.", other: "" }); },
+    filter_sum_id: function(d) { return "Listing " + plural(d.N, 0, en, { one: "one item: " + d.TITLE, other: number(d.N, "N") + " items with id " + d.ID }); },
+    filter_sum: function(d) { return "Listing " + plural(d.N, 0, en, { one: "one", other: d.ALL + " " + number(d.N, "N") }) + " " + select(d.LIVE, { undefined: "", other: "current and future" }) + " " + d.TAG + " " + plural(d.N, 0, en, { one: "item", other: "items" }) + " " + select(d.DAY, { undefined: "", other: "on " + d.DAY + " " + select(d.TIME, { undefined: "", other: "after " + d.TIME }) }) + " " + select(d.AREA, { undefined: "", other: "in " + d.AREA }) + " " + select(d.Q, { undefined: "", other: "matching the query " + d.Q }); },
+    day_link: function(d) { return "Show " + d.N + " matching items from " + plural(d.D, 0, en, { "0": "Sunday", "1": "Monday", "2": "Tuesday", "3": "Wednesday", "4": "Thursday", "5": "Friday", "6": "Saturday", other: "???" }); },
+    hidden_link: function(d) { return "Show " + d.N + " more matching items with an end time before " + d.T + " on " + plural(d.D, 0, en, { "0": "Sunday", "1": "Monday", "2": "Tuesday", "3": "Wednesday", "4": "Thursday", "5": "Friday", "6": "Saturday", other: "???" }); },
+    server_cmd_fail: function(d) { return "The command \"" + d.CMD + "\" failed."; },
+    post_author: function(d) { return d.N + " posted…"; },
+    ical_login: function(d) { return "To make your selection available in external calendars, please <span class=\"js-link\" onclick=\"var e=_el('login-popup-link');if(e)e.click();\">login</span>."; },
+    ical_link: function(d) { return "Your selection is available as an iCal (.ics) calendar at:"; },
+    ical_hint: function(d) { return "Note that changes you make in this guide may not show up immediately in your external calendar software."; },
+    ical_make: function(d) { return "To view your selection in your calendar app, you may also <br class=\"wide-only\">" + d.A_TAG + "make it available</a> in iCal (.ics) calendar format"; },
+    login_why: function(d) { return "Once you've verified your e-mail address, you'll be able to sync your data between different clients (including external calendars). After signing in, no information will be transmitted to these external services."; }
+  }
+});
 function KonOpas(set) {
 	this.id = '';
 	this.lc = 'en';
@@ -178,6 +204,7 @@ KonOpas.prototype.refresh_cache = function() {
 
 	window.setInterval(check_for_updates, t_interval);
 }
+
 KonOpas.Info = function() {
 	this.lu = _el('last-updated');
 	this.lu_time = 0;
@@ -215,6 +242,7 @@ KonOpas.Info.prototype.show = function() {
 	_el("prog_ls").innerHTML = "";
 	this.show_updated();
 }
+
 
 KonOpas.Item = function() {
 	_el('prog_ls').onclick = KonOpas.Item.list_click;
@@ -532,6 +560,7 @@ KonOpas.Item.prototype.scroll_time = function() {
 	}
 	if (S.s_el) S.s_el.style.display = S.t_el.style.display;
 }
+
 KonOpas.Part = function(list, opt) {
 	this.list = list || [];
 	this.list.forEach(function(p){
@@ -702,6 +731,7 @@ KonOpas.Part.prototype.show = function(hash) {
 	}
 	this.update_view(name_range, participant);
 }
+
 if (!String.prototype.trim) {
 	String.prototype.trim = function () {
 		return this.replace(/^\s+|\s+$/g, '');
@@ -987,6 +1017,7 @@ if (objCtr.defineProperty) {
 }(self));
  
 }
+
 KonOpas.Prog = function(list, opt) {
 	function _sort(a, b) {
 		if (!a.date != !b.date) return a.date ? -1 : 1;
@@ -1396,6 +1427,7 @@ KonOpas.Prog.prototype.show = function() {
 	}
 	_show_list(f, this);
 }
+
 KonOpas.Server = function(id, stars, opt) {
 	this.id = id;
 	this.stars = stars;
@@ -1654,6 +1686,7 @@ KonOpas.Server.prototype.cb_ical_link = function(url) {
 	this.store.setItem('konopas.'+this.id+'.ical_link', url);
 	this.show_ical_link(false);
 }
+
 KonOpas.Stars = function(id, opt) {
 	opt = opt || {};
 	this.name = 'konopas.' + id + '.stars';
@@ -1817,6 +1850,7 @@ KonOpas.Stars.prototype.show = function() {
 		if (el) el.classList.add("in_set");
 	}
 }
+
 if (typeof i18n == 'undefined') i18n = {};
 i18n.txt = function(key){ return key; };
 i18n.translate_html = function(map, a) {

@@ -4,14 +4,14 @@ CACHE MANIFEST
 CACHE:
 data/program.js
 data/people.js
-../assets/konopas/0.9.8/konopas.min.js
+../assets/konopas/0.9.9/konopas.min.js
 ../assets/branding/default/favicon.192.png
 ../assets/branding/default/title.jpg
-../assets/konopas/0.9.8/skin/icons.png
-../assets/konopas/0.9.8/skin/konopas.css
-../assets/konopas/0.9.8/skin/Oswald400.ttf
-../assets/konopas/0.9.8/skin/Roboto300.ttf
-../assets/konopas/0.9.8/skin/Roboto500.ttf
+../assets/konopas/0.9.9/skin/icons.png
+../assets/konopas/0.9.9/skin/konopas.css
+../assets/konopas/0.9.9/skin/Oswald400.ttf
+../assets/konopas/0.9.9/skin/Roboto300.ttf
+../assets/konopas/0.9.9/skin/Roboto500.ttf
 favicon.ico
 
 NETWORK:
