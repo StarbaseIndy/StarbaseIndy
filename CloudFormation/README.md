@@ -61,20 +61,9 @@ The KonOpas metadata generator must be configured for your project before it can
 
    Be sure to record the token ID after generating it; you will not be able to retrieve it later, nor will this toolchain will not reveal it to you later.
 
-2. Create or locate the Google Sheet which holds your convention's programming events which should be converted to KonOpas metadata.
+2. Commit the year's `util2/config.json` to the branch the publisher will update. See the [new-year checklist](../README.md#create-guide-for-new-year). The file must list one `program` tab and one `people` tab, both with output path `../data`. The tabs must be readable from a Google Sheets CSV export without signing in.
 
-   When you have opened the document for editing on the `program` tab, the URL in your browser will look a lot like this:
-  
-   https://docs.google.com/spreadsheets/d/**1Qe_AiFvB7wAiCXkb2jhXAN6kA8tBbY0_FTpJz2rXXhs**/edit#gid=**0**
-
-   When you click on the `people` tab, the URL changes to something like this:
-  
-   https://docs.google.com/spreadsheets/d/**1Qe_AiFvB7wAiCXkb2jhXAN6kA8tBbY0_FTpJz2rXXhs**/edit#gid=**958660582**
-
-   Note the bolded portion in the URLs above.  The _key_ follows the `/d/`, whereas the _gid_ follows the `gid=`
-   Take note of the _key_ and both of the _gid_ values. You'll need these in later steps.
-
-3. Create a JSON file with the following structure:
+3. Create a private registration JSON file with the following structure. Do not commit it; it contains the GitHub token.
    ```
    {
      "github": {
@@ -85,16 +74,6 @@ The KonOpas metadata generator must be configured for your project before it can
      "repository": {
        "branch": "heads/master",
        "subdir": "SUBFOLDER FOR KONOPAS METADATA, e.g. 2019"
-     },
-     "gdrive": {
-       "program": {
-         "key": "KEY FROM STEP #2",
-         "gid": "PROGRAM TAB GID FROM STEP #2"
-       },
-       "people": {
-         "key": "KEY FROM STEP #2",
-         "gid": "PEOPLE TAB GID FROM STEP #2"
-       }
      }
    }
    ```
@@ -105,6 +84,8 @@ The KonOpas metadata generator must be configured for your project before it can
    - `node index.js KONOpAS-BASE-URL/configuration FILENAME-FROM-STEP-#3`
 
    A failed upload reports the error and exits nonzero.
+
+The publisher runs the same pinned KonOpas generator as the local utilities and reads the spreadsheet settings from the commit it publishes against. Existing registrations still work after deploying this version, provided their target branch contains `util2/config.json` under the registered subdirectory. Any legacy `gdrive` fields in DynamoDB are ignored. Update the file in Git to change spreadsheet settings; there is no need to re-register the year.
 
 
 ## Local development

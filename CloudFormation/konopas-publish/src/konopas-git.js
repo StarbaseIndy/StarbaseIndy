@@ -1,7 +1,7 @@
 'use strict';
 
 const Octokat = require('octokat');
-const { processGoogleSheets } = require('./gsheet');
+const generateData = require('./generate-data');
 
 
 async function updateKonopasFiles(config) {
@@ -10,29 +10,11 @@ async function updateKonopasFiles(config) {
   const subdir = config.repository.subdir.replace(/(.*[^/])[/]?$/, '$1/');
   const branch = config.repository.branch || 'heads/master';
 
-  const files = [
-    {
-      path: `${subdir}data/people.js`,
-      key: config.gdrive.people.key,
-      gid: config.gdrive.people.gid,
-      jsvar: 'people', // used by konopas
-      content: '',
-    },
-    {
-      path: `${subdir}data/program.js`,
-      key: config.gdrive.program.key,
-      gid: config.gdrive.program.gid,
-      jsvar: 'program', // used by konopas
-      content: '',
-    },
-  ];
-
-  // Populate files structure with file contents from google sheets
-  // TODO: rewrite this routine to use the Google APIs instead of using the CSV URL
-  await processGoogleSheets(files);
-
   const main = await repo.git.refs(branch).fetch();
   const ref = main.object.sha;
+  const configText = await repo.contents(`${subdir}util2/config.json`).read({ ref });
+  const generated = await generateData(configText);
+  const files = generated.map(({ name, content }) => ({ path: `${subdir}data/${name}`, content }));
   const { items: yearEntries } = await repo.contents(subdir.replace(/\/$/, '')).fetch({ ref });
   const dataDir = yearEntries.find(entry => entry.name === 'data' && entry.type === 'dir');
   const dataEntries = dataDir ? (await repo.contents(dataDir.path).fetch({ ref })).items : [];

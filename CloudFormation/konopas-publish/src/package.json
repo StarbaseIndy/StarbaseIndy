@@ -8,8 +8,7 @@
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3",
     "@aws-sdk/lib-dynamodb": "^3",
-    "@hapi/wreck": "^16.0.1",
-    "csv": "^5.1.3",
+    "konopas-tools": "https://github.com/dpmott/konopas/releases/download/v0.9.8/konopas-tools-0.9.8.tgz",
     "octokat": "^0.10.0"
   }
 }

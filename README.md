@@ -20,7 +20,7 @@ node ".\$year\util2\parseVendorsForProgramGuide.js" .\path\to\vendors.csv
 
 The data generator reads spreadsheet settings from the selected year's `util2/config.json`. Use the pocket schedule launcher where present to apply that year's room presets. Where the vendor parser is available, its CSV input path is relative to your working directory and it writes `vendors.html` to the selected year's `util2` directory. The standalone pocket schedule archive has no `util2` launcher.
 
-The launchers use the [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.8), pinned in [`scripts/package.json`](./scripts/package.json) and its lockfile. When upgrading, pin the exact release tarball and update the lockfile together. Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
+The launchers use the [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.8), pinned in [`scripts/package.json`](./scripts/package.json) and its lockfile. The cloud publisher uses the same generator. When upgrading, update the exact release tarball and lockfile in both `scripts/` and [`CloudFormation/konopas-publish/src/`](./CloudFormation/konopas-publish/src/). Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
 
 To check for dependency updates, run `npm outdated --prefix .\scripts` from the repository root.
 
@@ -57,6 +57,6 @@ The command needs only Node.js and refuses to overwrite an existing year. It wri
 
 1. Fill in dates, venue, and other event details in the new `index.html`. Add this year's vendor content, presenter photos, map, and QR code as needed. No content or media is copied from last year.
 2. Follow [Run the event utilities](#run-the-event-utilities) to replace the empty program and people files with spreadsheet data. For a pocket schedule, set any event-specific room filters in `util2/genPocketSchedule.sh` or pass them as arguments.
-3. Register the convention and year with the publishing Lambda ([`CloudFormation/`](./CloudFormation/)) and deploy the updated configuration.
+3. Commit the new year's `util2/config.json` to the publishing branch, then [register the convention and year](./CloudFormation/README.md#writing-the-configuration) with the publishing Lambda. The spreadsheet settings are read from Git; registering a year or changing its spreadsheet settings does not require a stack deployment.
 4. Review the guide, then check it on GitHub Pages at `https://starbaseindy.github.io/StarbaseIndy/YYYY/` and test publishing via that year's `publish.html`.
 
