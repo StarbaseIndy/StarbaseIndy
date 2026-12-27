@@ -4,47 +4,40 @@ Repository for web content, such as the (future) registration system, online poc
 
 ## Developer setup
 
-### Enable Git symlinks
+### Run the event utilities
 
-On Windows, enable **Developer Mode** in Windows Settings before cloning or repairing a checkout. If your organization does not allow Developer Mode, use an elevated terminal for Git operations that create symlinks, if permitted. GitHub authentication does not grant Windows permission to create symlinks.
+For event years that use the shared tools, install dependencies once from the repository root, then run the launchers in the selected year's `util2` directory. Git symlinks and Windows Developer Mode are not required.
 
-For a new checkout, set the option at clone time so it applies to the first checkout:
-
-```sh
-git clone --config core.symlinks=true https://github.com/StarbaseIndy/StarbaseIndy.git
+```powershell
+$year = Read-Host 'Event year (YYYY)'
+npm ci --prefix .\scripts
+node ".\$year\util2\index.js"
+Push-Location ".\$year\util2"
+bash genPocketSchedule.sh
+Pop-Location
+node ".\$year\util2\parseVendorsForProgramGuide.js" .\path\to\vendors.csv
 ```
 
-From inside the checkout, verify the setting and where it comes from:
+The data generator reads spreadsheet settings from the selected year's `util2/config.json`, and the pocket schedule launcher supplies that year's room presets. Where the vendor parser is available, its CSV input path is relative to your working directory and it writes `vendors.html` to the selected year's `util2` directory. Event years that have not migrated still use their own scripts and dependencies.
 
-```sh
-git config --show-origin --get core.symlinks
-```
+The launchers use the [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.8), pinned in [`scripts/package.json`](./scripts/package.json) and its lockfile. When upgrading, pin the exact release tarball and update the lockfile together. Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
 
-The value should be `true`. This is a local Git setting, not a tracked change.
-
-### Repair an existing checkout
-
-When `core.symlinks` was disabled at checkout, Git may have created regular text files containing the link targets. Changing the setting does not replace those files, and `git status` may report a clean working tree even when the placeholders are present.
-
-1. From the repository root, enable symlinks and list tracked entries:
-
-   ```sh
-   git config --local core.symlinks true
-   git ls-files --stage
-   ```
-
-2. Look for entries with mode `120000` (tracked symlinks). If there are none, there is nothing to repair. For each path that is still a regular file, confirm it contains only the expected link target and has no local changes you need to keep. You can see the target Git has staged with `git show ":<symlink-path>"`, replacing `<symlink-path>` with the repository-relative path from the listing.
-
-3. Delete only the confirmed placeholder file, then restore that path from the index:
-
-   ```sh
-   git restore --worktree -- "<symlink-path>"
-   ```
-
-   Verify that the restored path is a symlink and that it opens its target. In PowerShell, `(Get-Item -LiteralPath "<symlink-path>").LinkType` should report `SymbolicLink`; on macOS or Linux, `ls -l "<symlink-path>"` should show the link and its target. If checkout reports `Permission denied` on Windows, check Developer Mode or use an elevated terminal before retrying.
+To check for dependency updates, run `npm outdated --prefix .\scripts` from the repository root.
 
 
 ## Online Programming Guide
+
+### Refresh the KonOpas browser assets
+
+GitHub Pages serves the checked-in files directly. Run the shared refresh from the repository root in Bash (Git Bash on Windows), then review and commit the resulting files. The refresh requires `curl`, `unzip`, and either `sha256sum` or `shasum`. No year argument or npm install is needed:
+
+```bash
+bash scripts/refresh-konopas-assets.sh
+```
+
+The refresh command verifies the pinned [KonOpas release ZIP](https://github.com/dpmott/konopas/releases/tag/v0.9.8) and copies its entire `dist/` tree into the shared `assets/konopas/<version>/` directory. Only `dist/` is copied into the repository; release tooling stays out. Commit the versioned directory so GitHub Pages can serve the assets without a build. The 2025 guide references it with relative URLs in `index.html` and `konopas.appcache`; earlier guides still use their own copies.
+
+Refreshing does not edit any event files. To upgrade, update the version and SHA-256 in the refresh script together, then update the URLs in the HTML and app-cache manifest of each guide you want to upgrade. Keep any version still referenced by an event.
 
 ### Create guide for new year
 
