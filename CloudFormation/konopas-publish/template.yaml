@@ -9,6 +9,7 @@ Description: >
 Globals:
   Function:
     Timeout: 30
+    Runtime: nodejs24.x
 
 Resources:
   PublishFunction:
@@ -16,7 +17,6 @@ Resources:
     Properties:
       CodeUri: ./src
       Handler: publish.lambdaHandler
-      Runtime: nodejs10.x
       Policies:
         DynamoDBReadPolicy:
           TableName: !Ref ConfigTable
@@ -35,7 +35,6 @@ Resources:
     Properties:
       CodeUri: ./src
       Handler: configuration.lambdaHandler
-      Runtime: nodejs10.x
       Policies:
         DynamoDBCrudPolicy:
           TableName: !Ref ConfigTable

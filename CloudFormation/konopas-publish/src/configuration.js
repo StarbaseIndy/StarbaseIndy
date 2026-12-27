@@ -1,14 +1,15 @@
 'use strict';
 
-const AWS = require('aws-sdk');
+const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBDocument } = require('@aws-sdk/lib-dynamodb');
 
-const docClient = new AWS.DynamoDB.DocumentClient({ params: { TableName: process.env.TABLE_NAME } });
+const docClient = DynamoDBDocument.from(new DynamoDBClient({}));
 
 exports.lambdaHandler = async (event) => {
   const promise = Promise.resolve(event.body)
     .then(body => JSON.parse(body))
     .then(config => [`${config.github.reponame}/${config.repository.subdir}`, config])
-    .then(([id, value]) => docClient.put({ Item: { id, value } }).promise())
+    .then(([id, value]) => docClient.put({ TableName: process.env.TABLE_NAME, Item: { id, value } }))
     .then(() => 'Configuration written!');
 
   return promise

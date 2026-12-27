@@ -16,6 +16,8 @@ You need to have `aws` installed.  See here:
 You need to have `sam` installed.  See here:
 - https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-install.html
 
+Use a recent SAM CLI and Node.js 24 with npm for local builds. Both Lambda functions run on `nodejs24.x` and package their AWS SDK v3 DynamoDB dependencies from `konopas-publish/src`.
+
 You need to have an S3 bucket for this project.  You only need to create it once, ever.  To create the bucket:
 - `aws s3 mb s3://YOUR_BUCKET_NAME --region YOUR_REGION`  # Example regions: us-east-1, ap-east-1, eu-central-1, sa-east-1
 

@@ -6,8 +6,9 @@
   "author": "dpmott@gmail.com",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3",
+    "@aws-sdk/lib-dynamodb": "^3",
     "@hapi/wreck": "^16.0.1",
-    "aws-sdk": "^2.568.0",
     "csv": "^5.1.3",
     "octokat": "^0.10.0"
   }

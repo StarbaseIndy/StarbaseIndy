@@ -1,9 +1,10 @@
 'use strict';
 
-const AWS = require('aws-sdk');
+const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBDocument } = require('@aws-sdk/lib-dynamodb');
 const { updateKonopasFiles } = require('./konopas-git');
 
-const docClient = new AWS.DynamoDB.DocumentClient({ params: { TableName: process.env.TABLE_NAME } });
+const docClient = DynamoDBDocument.from(new DynamoDBClient({}));
 
 exports.lambdaHandler = async (event) => {
   // pull the configuration for the convention & year provided in the query parameters
@@ -13,8 +14,7 @@ exports.lambdaHandler = async (event) => {
 
   const promise = Promise.resolve()
     .then(() => convention && year ? '' : Promise.reject('You must specify query params "convention" and "year"'))
-    .then(() => docClient.get({ Key: { id } })
-      .promise()
+    .then(() => docClient.get({ TableName: process.env.TABLE_NAME, Key: { id } })
       .then(result => result.Item.value)
       .catch(() => Promise.reject(`Could not find configuration for ${id}. Email dpmott@gmail.com for help!`))
     )    
