@@ -10,17 +10,7 @@ async function updateKonopasFiles(config) {
   const subdir = config.repository.subdir.replace(/(.*[^/])[/]?$/, '$1/');
   const branch = config.repository.branch || 'heads/master';
 
-  const getAppCache = async (repo, branch, subdir) => {
-    const content = await repo.contents(`${subdir}konopas.appcache`).read({ branch });
-    const now = (new Date()).toISOString().slice(0,19).replace('T', ' ');
-    return content.replace(/[\n\r]+#.*/, `\n# ${now}`);
-  }
-  
   const files = [
-    {
-      path: `${subdir}konopas.appcache`,
-      content: await getAppCache(repo, branch, subdir),
-    },
     {
       path: `${subdir}data/people.js`,
       key: config.gdrive.people.key,
@@ -42,8 +32,25 @@ async function updateKonopasFiles(config) {
   await processGoogleSheets(files);
 
   const main = await repo.git.refs(branch).fetch();
+  const ref = main.object.sha;
+  const { items: yearEntries } = await repo.contents(subdir.replace(/\/$/, '')).fetch({ ref });
+  const dataDir = yearEntries.find(entry => entry.name === 'data' && entry.type === 'dir');
+  const dataEntries = dataDir ? (await repo.contents(dataDir.path).fetch({ ref })).items : [];
+  const current = await Promise.all(files.map(file => dataEntries.some(entry => entry.path === file.path)
+    ? repo.contents(file.path).read({ ref })
+    : null));
+  if (files.every((file, index) => file.content === current[index])) {
+    return false;
+  }
+
+  const manifestPath = `${subdir}konopas.appcache`;
+  const manifest = await repo.contents(manifestPath).read({ ref });
+  const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  files.push({ path: manifestPath, content: manifest.replace(/^#.*$/m, `# ${now}`) });
+
+  const baseCommit = await repo.git.commits(ref).fetch();
   const tree = await repo.git.trees.create({
-    base_tree: main.object.sha,
+    base_tree: baseCommit.tree.sha,
     tree: files.map(entry => ({
       path: entry.path,
       content: entry.content,
@@ -55,11 +62,12 @@ async function updateKonopasFiles(config) {
   const commit = await repo.git.commits.create({
     message: 'Scripted publish.',
     tree: tree.sha,
-    parents: [main.object.sha],
+    parents: [ref],
   });
 
   await main.update({ sha: commit.sha });
   console.log('Done!');
+  return true;
 }
 
 module.exports = {

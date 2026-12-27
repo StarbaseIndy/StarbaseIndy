@@ -2,30 +2,32 @@
 
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
 const { DynamoDBDocument } = require('@aws-sdk/lib-dynamodb');
+const { HttpError, withHttpError, response, errorResponse } = require('./http-response');
 const { updateKonopasFiles } = require('./konopas-git');
 
 const docClient = DynamoDBDocument.from(new DynamoDBClient({}));
 
 exports.lambdaHandler = async (event) => {
-  // pull the configuration for the convention & year provided in the query parameters
-  event.queryStringParameters = event.queryStringParameters || {};
-  const { convention, year } = event.queryStringParameters;
+  const { convention, year } = event.queryStringParameters || {};
   const id = `${convention}/${year}`;
-
-  const promise = Promise.resolve()
-    .then(() => convention && year ? '' : Promise.reject('You must specify query params "convention" and "year"'))
-    .then(() => docClient.get({ TableName: process.env.TABLE_NAME, Key: { id } })
-      .then(result => result.Item.value)
-      .catch(() => Promise.reject(`Could not find configuration for ${id}. Email dpmott@gmail.com for help!`))
-    )    
-    .then(config => updateKonopasFiles(config))
-    .then(() => 'KonOpas metadata files have been written to your github repository.');
-
-  return promise
-    .catch(err => `ERROR: ${err.message || err}`)
-    .then(result => ({
-      statusCode: 200,
-      headers: { 'Content-Type': 'text/html; charset=UTF-8' },
-      body: result,
-    }));
+  return Promise.resolve()
+    .then(() => {
+      if (typeof convention !== 'string' || !convention.trim() ||
+          typeof year !== 'string' || !year.trim()) {
+        throw new HttpError(400, 'You must specify query params "convention" and "year".');
+      }
+    })
+    .then(withHttpError(500, 'Could not read configuration.', () =>
+      docClient.get({ TableName: process.env.TABLE_NAME, Key: { id } })))
+    .then(({ Item }) => {
+      if (!Item) {
+        throw new HttpError(404, `Could not find configuration for ${id}.`);
+      }
+      return Item.value;
+    })
+    .then(withHttpError(502, 'Could not publish KonOpas metadata. Check the publisher logs.', updateKonopasFiles))
+    .then(changed => response(200, changed
+      ? 'KonOpas metadata files have been written to your GitHub repository.'
+      : 'KonOpas metadata is unchanged; no commit was created.'))
+    .catch(errorResponse);
 };

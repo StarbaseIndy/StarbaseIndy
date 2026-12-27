@@ -104,6 +104,8 @@ The KonOpas metadata generator must be configured for your project before it can
    To send the configuration:
    - `node index.js KONOpAS-BASE-URL/configuration FILENAME-FROM-STEP-#3`
 
+   A failed upload reports the error and exits nonzero.
+
 
 ## Local development
 
@@ -141,5 +143,5 @@ Pre-requisites:
    - `git pull`
    - `git log`
 
-   You should see a commit with a message of `Scripted publish.`
+   If either generated data file changed, you should see a commit with a message of `Scripted publish.` The publisher reports unchanged data without creating a commit or updating the app-cache timestamp.
 
