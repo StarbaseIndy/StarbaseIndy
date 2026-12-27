@@ -37,26 +37,26 @@ bash scripts/refresh-konopas-assets.sh
 
 The refresh command verifies the pinned [KonOpas release ZIP](https://github.com/dpmott/konopas/releases/tag/v0.9.8) and copies its entire `dist/` tree into the shared `assets/konopas/<version>/` directory. Only `dist/` is copied into the repository; release tooling stays out. Commit the versioned directory so GitHub Pages can serve the assets without a build. All interactive guides reference the shared runtime in `index.html` and `konopas.appcache`. The standalone pocket schedule archive does not use KonOpas.
 
-Refreshing does not edit any event files. To upgrade, update the version and SHA-256 in the refresh script together, then update the URLs in the HTML and app-cache manifest of each guide you want to upgrade. Keep any version still referenced by an event.
+Refreshing does not edit any event files. To upgrade, update the version and SHA-256 in the refresh script together, then update the URLs in the HTML and app-cache manifest of each guide you want to upgrade. Update the runtime path in [`scripts/create-year.js`](./scripts/create-year.js) for future guides. Keep any version still referenced by an event.
+
+### Shared branding
+
+Interactive guides use the same title image and PNG favicon from [`assets/branding/default/`](./assets/branding/default/). To override branding for one event, put its images in that year's `data/` folder and update the corresponding URLs in its `index.html` and `konopas.appcache`. Existing year-local `favicon.ico` files are unchanged.
 
 ### Create guide for new year
 
-* Copy folder from prior year
-* Update `key` in both entries of the new year's `util2/config.json` with the new spreadsheet ID
-* * e.g.: https://docs.google.com/spreadsheets/d/1BjDDm1Bss-Qn_IbeJIM-MbcefHfW2kVMcMR0bRgMWZI/edit?usp=sharing
-* Update index.html
-* * new KONOPAS ID
-* * delete vendor list
-* * update year references
-* * update convention dates
-* Generate people/program data files using util2 script
-* Update publish.html URL to specify year
-* Register new convention + year with lambda (CloudFormation/index.js)
-* Test publishing lambda
-* * Publish: e.g. https://starbaseindy.github.io/StarbaseIndy/2021/publish.html)
-* * View: e.g. https://starbaseindy.github.io/StarbaseIndy/2021
-* Clean out and pre-populate images folder of presenters/guests
-* Update qr-code.png (https://tinyurl.com, https://www.qrcode-monkey.com)
-* Update OnlineMap.jpg
-* If necessary, update title.jpg, favicon.192.png, and favicon.ico
+From the repository root, run:
+
+```text
+node scripts/create-year.js YYYY SPREADSHEET_ID
+```
+
+Use the ID between `/d/` and `/edit` in the new Google Sheets URL. The command defaults to tab GIDs `0` (program) and `958660582` (people), matching the recent guides. If the new spreadsheet uses different tabs, pass both GIDs after the spreadsheet ID or edit the generated `util2/config.json`.
+
+The command needs only Node.js and refuses to overwrite an existing year. It writes static pages from [`scripts/templates/year/`](./scripts/templates/year/), a year-specific publishing URL and KonOpas ID, empty data files, and launchers for the shared tools. Commit the generated files after editing and testing them; GitHub Pages does not run the command. Editing a template affects future years only.
+
+1. Fill in dates, venue, and other event details in the new `index.html`. Add this year's vendor content, presenter photos, map, and QR code as needed. No content or media is copied from last year.
+2. Follow [Run the event utilities](#run-the-event-utilities) to replace the empty program and people files with spreadsheet data. For a pocket schedule, set any event-specific room filters in `util2/genPocketSchedule.sh` or pass them as arguments.
+3. Register the convention and year with the publishing Lambda ([`CloudFormation/`](./CloudFormation/)) and deploy the updated configuration.
+4. Review the guide, then check it on GitHub Pages at `https://starbaseindy.github.io/StarbaseIndy/YYYY/` and test publishing via that year's `publish.html`.
 

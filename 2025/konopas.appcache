@@ -5,8 +5,8 @@ CACHE:
 data/program.js
 data/people.js
 ../assets/konopas/0.9.8/konopas.min.js
-data/favicon.192.png
-data/title.jpg
+../assets/branding/default/favicon.192.png
+../assets/branding/default/title.jpg
 ../assets/konopas/0.9.8/skin/icons.png
 ../assets/konopas/0.9.8/skin/konopas.css
 ../assets/konopas/0.9.8/skin/Oswald400.ttf
