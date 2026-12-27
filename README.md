@@ -6,7 +6,7 @@ Repository for web content, such as the (future) registration system, online poc
 
 ### Run the event utilities
 
-For event years that use the shared tools, install dependencies once from the repository root, then run the launchers in the selected year's `util2` directory. Git symlinks and Windows Developer Mode are not required.
+Install dependencies once from the repository root, then run the launchers available in the selected year's `util2` directory. Git symlinks and Windows Developer Mode are not required.
 
 ```powershell
 $year = Read-Host 'Event year (YYYY)'
@@ -18,7 +18,7 @@ Pop-Location
 node ".\$year\util2\parseVendorsForProgramGuide.js" .\path\to\vendors.csv
 ```
 
-The data generator reads spreadsheet settings from the selected year's `util2/config.json`, and the pocket schedule launcher supplies that year's room presets. Where the vendor parser is available, its CSV input path is relative to your working directory and it writes `vendors.html` to the selected year's `util2` directory. Event years that have not migrated still use their own scripts and dependencies.
+The data generator reads spreadsheet settings from the selected year's `util2/config.json`. Use the pocket schedule launcher where present to apply that year's room presets. Where the vendor parser is available, its CSV input path is relative to your working directory and it writes `vendors.html` to the selected year's `util2` directory. The standalone pocket schedule archive has no `util2` launcher.
 
 The launchers use the [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.8), pinned in [`scripts/package.json`](./scripts/package.json) and its lockfile. When upgrading, pin the exact release tarball and update the lockfile together. Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
 
@@ -35,7 +35,7 @@ GitHub Pages serves the checked-in files directly. Run the shared refresh from t
 bash scripts/refresh-konopas-assets.sh
 ```
 
-The refresh command verifies the pinned [KonOpas release ZIP](https://github.com/dpmott/konopas/releases/tag/v0.9.8) and copies its entire `dist/` tree into the shared `assets/konopas/<version>/` directory. Only `dist/` is copied into the repository; release tooling stays out. Commit the versioned directory so GitHub Pages can serve the assets without a build. The 2025 guide references it with relative URLs in `index.html` and `konopas.appcache`; earlier guides still use their own copies.
+The refresh command verifies the pinned [KonOpas release ZIP](https://github.com/dpmott/konopas/releases/tag/v0.9.8) and copies its entire `dist/` tree into the shared `assets/konopas/<version>/` directory. Only `dist/` is copied into the repository; release tooling stays out. Commit the versioned directory so GitHub Pages can serve the assets without a build. All interactive guides reference the shared runtime in `index.html` and `konopas.appcache`. The standalone pocket schedule archive does not use KonOpas.
 
 Refreshing does not edit any event files. To upgrade, update the version and SHA-256 in the refresh script together, then update the URLs in the HTML and app-cache manifest of each guide you want to upgrade. Keep any version still referenced by an event.
 
