@@ -4,7 +4,7 @@ const csv = require('csv');
 const Promise = require('bluebird');
 const Fs = require('fs');
 
-const argv = require('yargs')
+const argv = require('yargs/yargs')(process.argv.slice(2))
   .usage('Usage: $0 <csv-folder-path> [options]')
   .demandCommand(1, 'You must specify a folder path, where the input CSV files can be found.')
   .option('d', {

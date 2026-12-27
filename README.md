@@ -4,6 +4,8 @@ Repository for web content, such as the (future) registration system, online poc
 
 ## Developer setup
 
+Use Node.js 24 for repository development and linting. Each tool package has its own lockfile; install from the repository root with `npm ci --prefix PATH_TO_PACKAGE`. The badge-processing script uses the dependencies in `SquareSpace/metadata/`. Square browser automation uses the browser installed by Puppeteer's normal npm install step.
+
 ### Run the event utilities
 
 Install dependencies once from the repository root, then run the launchers available in the selected year's `util2` directory. Git symlinks and Windows Developer Mode are not required.

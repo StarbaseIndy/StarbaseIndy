@@ -4,15 +4,17 @@
   "description": "Utilities for processing square data",
   "main": "processSquareData.js",
   "dependencies": {
-    "bluebird": "^3.5.2",
-    "csv": "^3.1.0",
-    "fs-extra": "^10.1.0",
+    "bluebird": "^3.7.2",
+    "csv": "^6.6.4",
+    "fs-extra": "^11.4.1",
     "http-proxy": "^1.18.1",
-    "puppeteer": "^19.0.0",
-    "yargs": "^15.0.2"
+    "puppeteer": "^26.3.0",
+    "yargs": "^18.2.1"
   },
   "devDependencies": {
-    "eslint": "^6.8.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   },
   "scripts": {
     "lint": "eslint .",

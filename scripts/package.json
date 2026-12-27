@@ -7,11 +7,11 @@
     "node": ">=16.6.0"
   },
   "scripts": {
-    "health-check": "npm outdated & nsp check"
+    "health-check": "npm outdated"
   },
   "dependencies": {
     "bluebird": "^3.7.2",
-    "csv": "^5.5.0",
+    "csv": "^6.6.4",
     "konopas-tools": "https://github.com/dpmott/konopas/releases/download/v0.9.8/konopas-tools-0.9.8.tgz"
   }
 }

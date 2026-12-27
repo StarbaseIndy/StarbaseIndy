@@ -15,8 +15,10 @@
 
 'use strict';
 
-const csv = require('csv');
-const Promise = require('bluebird');
+const { createRequire } = require('module');
+const metadataRequire = createRequire(require.resolve('./metadata/package.json'));
+const csv = metadataRequire('csv');
+const Promise = metadataRequire('bluebird');
 const Fs = require('fs');
 
 const DepartmentColors = {

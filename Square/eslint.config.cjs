@@ -1,0 +1,12 @@
+'use strict';
+
+module.exports = [
+  require('@eslint/js').configs.recommended,
+  {
+    languageOptions: { sourceType: 'commonjs', globals: require('globals').node },
+    rules: {
+      'no-unused-vars': ['error', { varsIgnorePattern: '^_', caughtErrors: 'none' }],
+      quotes: ['error', 'single', { avoidEscape: true }],
+    },
+  },
+];

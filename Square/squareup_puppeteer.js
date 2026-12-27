@@ -115,14 +115,12 @@ async function selectLocation(page) {
 
 // ==========================================================================
 async function clickDetailCSVButton(page) {
-  const [exportDetailButton] = await page.$x('//div[@value="Items Detail CSV"]//market-button');
-  exportDetailButton.click(); 
+  await page.click('div[value="Items Detail CSV"] market-button');
 }
 
 // ==========================================================================
 async function clickTransactionsCSVButton(page) {
-  const [exportTransactionsButton] = await page.$x('//div[@value="Transactions CSV"]//market-button');
-  exportTransactionsButton.click();
+  await page.click('div[value="Transactions CSV"] market-button');
 }
 
 // ==========================================================================
@@ -130,8 +128,7 @@ async function clickTransactionsCSVButton(page) {
 async function exportReports(page) {
   // Export button is now in a shadow DOM, but we can still click the containing DOM elements to get what we need
 
-  const [exportButton] = await page.$x('//market-button[@aria-label="Export"]');
-  exportButton.click(); // expand export options
+  await page.click('market-button[aria-label="Export"]');
   console.log('Export options should be expanded');
 
   await pause();
@@ -177,7 +174,7 @@ async function main() {
   const page = (await browser.pages())[0];
   // const page = await browser.newPage();
   console.log('Navigating to squareup page', page);
-  await page.goto("https://squareup.com/dashboard/sales/transactions");
+  await page.goto('https://squareup.com/dashboard/sales/transactions');
 
 
   console.log('Waiting for login');
