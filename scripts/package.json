@@ -12,6 +12,6 @@
   "dependencies": {
     "bluebird": "^3.7.2",
     "csv": "^6.6.4",
-    "konopas-tools": "https://github.com/dpmott/konopas/releases/download/v0.9.10/konopas-tools-0.9.10.tgz"
+    "konopas-tools": "https://github.com/dpmott/konopas/releases/download/v0.9.11/konopas-tools-0.9.11.tgz"
   }
 }

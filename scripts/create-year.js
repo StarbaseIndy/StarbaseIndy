@@ -8,10 +8,10 @@ const branding = '../assets/branding/default';
 
 function createYear(args) {
   const [year, key, programGid = '0', peopleGid = '958660582'] = args;
-  if (args.length < 2 || args.length > 4 || !/^[1-9]\d{3}$/.test(year) ||
-      !/^[A-Za-z0-9_-]+$/.test(key) ||
+  if (args.length < 1 || args.length > 4 || !/^[1-9]\d{3}$/.test(year) ||
+      (key !== undefined && !/^[A-Za-z0-9_-]+$/.test(key)) ||
       ![programGid, peopleGid].every(gid => /^\d+$/.test(gid) && Number.isSafeInteger(Number(gid)))) {
-    throw new Error('Usage: node scripts/create-year.js YYYY SPREADSHEET_ID [PROGRAM_GID [PEOPLE_GID]]');
+    throw new Error('Usage: node scripts/create-year.js YYYY [SPREADSHEET_ID [PROGRAM_GID [PEOPLE_GID]]]');
   }
 
   const yearDir = path.join(repo, year);
@@ -39,7 +39,7 @@ function createYear(args) {
   const config = [['program', programGid], ['people', peopleGid]].map(([name, gid]) => ({
     key, gid: Number(gid), path: '../data', name
   }));
-  outputs.set(path.join('util2', 'config.json'), `${JSON.stringify(config, null, 2)}\n`);
+  if (key !== undefined) outputs.set(path.join('util2', 'config.json'), `${JSON.stringify(config, null, 2)}\n`);
   for (const [name, script] of [['index', 'generateData'], ['pocketSchedule', 'pocketSchedule'],
     ['parseVendorsForProgramGuide', 'parseVendorsForProgramGuide']]) {
     outputs.set(path.join('util2', `${name}.js`), `require('../../scripts/${script}');\n`);

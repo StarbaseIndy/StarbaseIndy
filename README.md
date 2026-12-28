@@ -34,7 +34,7 @@ node ".\$year\util2\index.js" --google-oauth-client "$env:LOCALAPPDATA\konopas\g
 
 Keep the client JSON outside Git. The option is only for local generation; the web publisher uses its own Web OAuth client.
 
-The launchers and authenticated cloud publisher use the same [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.10). When upgrading, update the release tarball pin and lockfile in both [`scripts/`](./scripts/) and [`CloudFormation/konopas-publish/src/`](./CloudFormation/konopas-publish/src/). Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
+The launchers and authenticated cloud publisher use the same [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.11). When upgrading, update the release tarball pin and lockfile in both [`scripts/`](./scripts/) and [`CloudFormation/konopas-publish/src/`](./CloudFormation/konopas-publish/src/). Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
 
 To check for dependency updates, run `npm outdated --prefix .\scripts` from the repository root.
 
@@ -68,6 +68,15 @@ node scripts/create-year.js YYYY SPREADSHEET_ID
 Use the ID between `/d/` and `/edit` in the new Google Sheets URL. The command defaults to tab GIDs `0` (program) and `958660582` (people), matching the recent guides. If the new spreadsheet uses different tabs, pass both GIDs after the spreadsheet ID or edit the generated `util2/config.json`.
 
 The command needs only Node.js and refuses to overwrite an existing year. It writes static pages from [`scripts/templates/year/`](./scripts/templates/year/), a year-specific publishing URL and KonOpas ID, empty data files, and launchers for the shared tools. Commit the generated files after editing and testing them; GitHub Pages does not run the command. Editing a template affects future years only.
+
+To create a new workbook instead of supplying an existing spreadsheet ID, install the script dependencies with `npm ci --prefix .\scripts`, then scaffold the year without an ID and run the spreadsheet creator with the same Desktop OAuth client JSON used for private-sheet generation:
+
+```powershell
+node .\scripts\create-year.js 2027
+node .\scripts\create-program-guide-sheet.js 2027 --google-oauth-client "$env:LOCALAPPDATA\konopas\google-desktop.json"
+```
+
+The creator builds the `prog`, `people`, and `lookup` tabs from KonOpas's bundled JSON template, with dropdowns, formulas, and protected headers and calculated cells. Both generated workbooks and the [Google Sheets template](https://docs.google.com/spreadsheets/d/10WiDSej7YX84Tu7nwo9Y3Zo_ncmp_wrNsQyy43VjeCU/edit) are preconfigured for 1,000 events and 200 participants, excluding the headers. The creator uses the signed-in Google account's My Drive root and doesn't change sharing. The workbook is named `SBI 2027 Program Guide`, following the year you give; use `--title` to override it. If cached Desktop authorization exists for that client, the creator reuses it; otherwise it opens the browser for consent. It writes `2027/util2/config.json` locally without staging or committing it and refuses to overwrite an existing config. If creation cannot be confirmed, check My Drive before retrying: titles are not unique. AWS is not required.
 
 1. Fill in dates, venue, and other event details in the new `index.html`. Add this year's vendor content, presenter photos, map, and QR code as needed. No content or media is copied from last year.
 2. Follow [Run the event utilities](#run-the-event-utilities) to replace the empty program and people files with spreadsheet data. Add `util2/pocketSchedule.json` only if you need to set the pocket schedule's room order or exclusions.
