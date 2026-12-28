@@ -16,7 +16,7 @@
     "prestart-local": "cd konopas-publish/src && npm install",
     "start-local": "cd konopas-publish && sam local start-api --profile dpmott --env-vars local-env.json --template template.yaml",
     "lint": "eslint .",
-    "test": "node --test \"konopas-publish/test/*.test.js\""
+    "test": "node --test \"konopas-publish/test/*.test.mjs\""
   },
   "author": "dpmott@gmail.com",
   "license": "MIT",

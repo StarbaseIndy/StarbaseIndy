@@ -10,4 +10,5 @@ module.exports = [
       quotes: ['error', 'single', { avoidEscape: true }],
     },
   },
+  { files: ['konopas-publish/**/*.{js,mjs}'], languageOptions: { sourceType: 'module' } },
 ];

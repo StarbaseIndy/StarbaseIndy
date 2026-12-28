@@ -1,56 +1,60 @@
-'use strict';
+import { Octokit } from '@octokit/core';
+import { parsePocketScheduleSettings, renderPocketSchedule } from 'konopas-tools/pocketSchedule.js';
+import { getScheduleReport } from 'konopas-tools/scheduleConflicts.js';
+import { generateData, parseSheetConfig } from './generate-data.js';
 
-const Octokat = require('octokat');
-const { generateData, parseSheetConfig } = require('./generate-data');
+function openRepository({ token, username: owner, reponame: repo }) {
+  const octokit = new Octokit({ auth: token });
+  const request = async (route, parameters) => (await octokit.request(route, { owner, repo, ...parameters })).data;
+  const contents = (path, ref, options) =>
+    request('GET /repos/{owner}/{repo}/contents/{path}', { path, ref, ...options });
+  const read = (path, ref) => contents(path, ref, { mediaType: { format: 'raw' } });
+  return { request, contents, read };
+}
 
-
-async function loadPublishTarget(config) {
-  const octo = new Octokat({ token: config.github.token });
-  const repo = octo.repos(config.github.username, config.github.reponame);
+export async function loadPublishTarget(config) {
+  const repository = openRepository(config.github);
   const subdir = config.repository.subdir.replace(/(.*[^/])[/]?$/, '$1/');
   const branch = config.repository.branch || 'heads/master';
 
-  const main = await repo.git.refs(branch).fetch();
-  const ref = main.object.sha;
-  const configText = await repo.contents(`${subdir}util2/config.json`).read({ ref });
-  return { repo, subdir, main, ref, sheets: parseSheetConfig(configText) };
+  const { object: { sha: ref } } = await repository.request('GET /repos/{owner}/{repo}/git/ref/{ref}', { ref: branch });
+  const configText = await repository.read(`${subdir}util2/config.json`, ref);
+  return { repository, subdir, branch, ref, sheets: parseSheetConfig(configText) };
 }
 
-async function updateKonopasFiles({ repo, subdir, main, ref, sheets }, accessToken) {
+export async function updateKonopasFiles({ repository, subdir, branch, ref, sheets }, accessToken) {
   const generated = await generateData(sheets, accessToken);
   const { content } = generated.find(file => file.name === 'program.js');
   const program = JSON.parse(content.slice('var program = '.length, -1));
-  const { getScheduleReport } = require('konopas-tools/scheduleConflicts.js');
   const scheduleReport = getScheduleReport(program);
   const files = generated.map(({ name, content }) => ({ path: `${subdir}data/${name}`, content }));
-  const { items: yearEntries } = await repo.contents(subdir.replace(/\/$/, '')).fetch({ ref });
+  const yearEntries = await repository.contents(subdir.replace(/\/$/, ''), ref);
   const existing = new Set(yearEntries.map(entry => entry.path));
   const dataDir = yearEntries.find(entry => entry.name === 'data' && entry.type === 'dir');
   const settingsPath = `${subdir}util2/pocketSchedule.json`;
   const [dataEntries, utilEntries] = await Promise.all([
-    dataDir ? repo.contents(dataDir.path).fetch({ ref }).then(result => result.items) : [],
-    repo.contents(`${subdir}util2`).fetch({ ref }).then(result => result.items)
+    dataDir ? repository.contents(dataDir.path, ref) : [],
+    repository.contents(`${subdir}util2`, ref)
   ]);
   for (const entry of dataEntries) existing.add(entry.path);
-  const { parsePocketScheduleSettings, renderPocketSchedule } = require('konopas-tools/pocketSchedule.js');
   const settings = utilEntries.some(entry => entry.path === settingsPath && entry.type === 'file')
-    ? parsePocketScheduleSettings(await repo.contents(settingsPath).read({ ref }))
+    ? parsePocketScheduleSettings(await repository.read(settingsPath, ref))
     : {};
   files.push({ path: `${subdir}pocketSchedule.html`, content: renderPocketSchedule(program, settings).html });
   const current = await Promise.all(files.map(file => existing.has(file.path)
-    ? repo.contents(file.path).read({ ref })
+    ? repository.read(file.path, ref)
     : null));
   if (files.every((file, index) => file.content === current[index])) {
     return { changed: false, scheduleReport };
   }
 
   const manifestPath = `${subdir}konopas.appcache`;
-  const manifest = await repo.contents(manifestPath).read({ ref });
+  const manifest = await repository.read(manifestPath, ref);
   const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
   files.push({ path: manifestPath, content: manifest.replace(/^#.*$/m, `# ${now}`) });
 
-  const baseCommit = await repo.git.commits(ref).fetch();
-  const tree = await repo.git.trees.create({
+  const baseCommit = await repository.request('GET /repos/{owner}/{repo}/git/commits/{sha}', { sha: ref });
+  const tree = await repository.request('POST /repos/{owner}/{repo}/git/trees', {
     base_tree: baseCommit.tree.sha,
     tree: files.map(entry => ({
       path: entry.path,
@@ -60,18 +64,14 @@ async function updateKonopasFiles({ repo, subdir, main, ref, sheets }, accessTok
     })),
   });
 
-  const commit = await repo.git.commits.create({
+  const commit = await repository.request('POST /repos/{owner}/{repo}/git/commits', {
     message: 'Scripted publish.',
     tree: tree.sha,
     parents: [ref],
   });
 
-  await main.update({ sha: commit.sha });
+  // Not forced, so GitHub rejects the update if the branch moved since it was read.
+  await repository.request('PATCH /repos/{owner}/{repo}/git/refs/{ref}', { ref: branch, sha: commit.sha });
   console.log('Done!');
   return { changed: true, scheduleReport };
-}
-
-module.exports = {
-  loadPublishTarget,
-  updateKonopasFiles,
 }

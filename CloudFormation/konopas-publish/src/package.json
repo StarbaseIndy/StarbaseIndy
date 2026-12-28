@@ -8,7 +8,8 @@
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3",
     "@aws-sdk/lib-dynamodb": "^3",
-    "konopas-tools": "https://github.com/dpmott/konopas/releases/download/v0.9.11/konopas-tools-0.9.11.tgz",
-    "octokat": "^0.10.0"
-  }
+    "@octokit/core": "^7.0.8",
+    "konopas-tools": "https://github.com/dpmott/konopas/releases/download/v0.9.11/konopas-tools-0.9.11.tgz"
+  },
+  "type": "module"
 }

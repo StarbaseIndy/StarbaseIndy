@@ -1,7 +1,5 @@
-'use strict';
-
-const { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } = require('crypto');
-const { HttpError } = require('./http-response');
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { HttpError } from './http-response.js';
 
 const scope = 'https://www.googleapis.com/auth/drive.file';
 const opaque = () => randomBytes(32).toString('base64url');
@@ -115,4 +113,4 @@ async function checkSheetAccess(sheets, mode, token) {
   }));
 }
 
-module.exports = { settings, same, fileIds, unseal, startConsent, finishConsent, checkSheetAccess };
+export { settings, same, fileIds, unseal, startConsent, finishConsent, checkSheetAccess };

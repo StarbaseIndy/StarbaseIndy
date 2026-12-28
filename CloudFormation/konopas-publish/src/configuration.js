@@ -1,11 +1,9 @@
-'use strict';
-
-const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { DynamoDBDocument } = require('@aws-sdk/lib-dynamodb');
-const { HttpError, withHttpError, response, errorResponse } = require('./http-response');
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import { HttpError, withHttpError, response, errorResponse } from './http-response.js';
 
 const docClient = DynamoDBDocument.from(new DynamoDBClient({}));
-exports.lambdaHandler = async (event) => {
+export const lambdaHandler = async (event) => {
   return Promise.resolve()
     .then(withHttpError(400, 'Expected a JSON configuration.', () => JSON.parse(event.body)))
     .then(config => {

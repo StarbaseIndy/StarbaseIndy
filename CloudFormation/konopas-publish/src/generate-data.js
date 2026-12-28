@@ -1,6 +1,6 @@
-'use strict';
+import konopasData from 'konopas-tools/generateData.js';
 
-function parseSheetConfig(configText) {
+export function parseSheetConfig(configText) {
   const config = JSON.parse(configText);
   if (!Array.isArray(config) || config.length !== 2 ||
       !['program', 'people'].every(name => config.some(item =>
@@ -13,7 +13,5 @@ function parseSheetConfig(configText) {
   return config;
 }
 
-const generateData = (config, accessToken) =>
-  require('konopas-tools/generateData.js').generateData(config, { source: 'sheets', accessToken });
-
-module.exports = { generateData, parseSheetConfig };
+export const generateData = (config, accessToken) =>
+  konopasData.generateData(config, { source: 'sheets', accessToken });

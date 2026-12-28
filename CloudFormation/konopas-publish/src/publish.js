@@ -1,10 +1,8 @@
-'use strict';
-
-const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { DynamoDBDocument } = require('@aws-sdk/lib-dynamodb');
-const { HttpError, errorResponse } = require('./http-response');
-const { loadPublishTarget, updateKonopasFiles } = require('./konopas-git');
-const google = require('./google-publish');
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import { HttpError, errorResponse } from './http-response.js';
+import { loadPublishTarget, updateKonopasFiles } from './konopas-git.js';
+import * as google from './google-publish.js';
 
 const db = DynamoDBDocument.from(new DynamoDBClient({}));
 const pendingCookie = '__Host-konopas-auth';
@@ -97,7 +95,7 @@ async function publish(event) {
     [cookie(sessionCookie, '', 0)]);
 }
 
-exports.lambdaHandler = async event => Promise.resolve()
+export const lambdaHandler = async event => Promise.resolve()
   .then(() => {
     if (event.httpMethod === 'GET') return get(event);
     if (event.httpMethod === 'POST') return publish(event);
