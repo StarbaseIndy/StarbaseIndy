@@ -87,12 +87,13 @@ async function publish(event) {
   const config = await configuration(session.target);
   const target = await loadPublishTarget(config);
   await google.checkSheetAccess(target.sheets, config.publishAccess === undefined ? 'editors' : config.publishAccess, session.token);
-  const changed = await updateKonopasFiles(target, session.token).catch(err => {
+  const { changed, scheduleReport } = await updateKonopasFiles(target, session.token).catch(err => {
     const status = err && err.data && err.data.res && err.data.res.statusCode;
     if ([401, 403, 404].includes(status)) throw new HttpError(403, 'Your Google account cannot read all configured tabs.');
     throw new HttpError(502, 'Could not generate or publish guide data. Check the publisher logs.', err);
   });
-  return html(200, changed ? '<p>Guide data published.</p>' : '<p>Guide data is unchanged; no commit was created.</p>',
+  const status = changed ? 'Guide updates published.' : 'Guide files are unchanged; no commit was created.';
+  return html(200, `<p>${status}</p><h2>Schedule report</h2><pre>${escapeHtml(scheduleReport)}</pre>`,
     [cookie(sessionCookie, '', 0)]);
 }
 

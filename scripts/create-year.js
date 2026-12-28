@@ -44,8 +44,6 @@ function createYear(args) {
     ['parseVendorsForProgramGuide', 'parseVendorsForProgramGuide']]) {
     outputs.set(path.join('util2', `${name}.js`), `require('../../scripts/${script}');\n`);
   }
-  outputs.set(path.join('util2', 'genPocketSchedule.sh'),
-    '#!/usr/bin/env bash\nnode "$(dirname "$0")/pocketSchedule.js" "$@"\n');
   for (const { name } of config) {
     outputs.set(path.join('data', `${name}.js`), `var ${name} = [];\n`);
   }

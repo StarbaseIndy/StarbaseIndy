@@ -14,13 +14,15 @@ Install dependencies once from the repository root, then run the launchers avail
 $year = Read-Host 'Event year (YYYY)'
 npm ci --prefix .\scripts
 node ".\$year\util2\index.js"
-Push-Location ".\$year\util2"
-bash genPocketSchedule.sh
-Pop-Location
+node ".\$year\util2\pocketSchedule.js"
 node ".\$year\util2\parseVendorsForProgramGuide.js" .\path\to\vendors.csv
 ```
 
 The data generator reads spreadsheet settings from the selected year's `util2/config.json`. Use the pocket schedule launcher where present to apply that year's room presets. Where the vendor parser is available, its CSV input path is relative to your working directory and it writes `vendors.html` to the selected year's `util2` directory. The standalone pocket schedule archive has no `util2` launcher.
+
+For intentional concurrent programming, put separate area names such as `Room.a` and `Room.b` in the program sheet's `loc.0` column to get separate pocket-schedule columns. Or add an umbrella event in the same location that starts before the first activity and runs through the last one. The pocket schedule nests those activities but still reports the overlaps. Use a descriptive umbrella title for the pocket schedule and put the longer explanation in the event description for the online guide.
+
+Publishing a guide also generates its pocket schedule. Both the publisher and the local launcher use the year's optional `util2/pocketSchedule.json`: use `locations` to set the room order and `exclude` to omit rooms. Without it, both use the default room order and exclusions. Explicit `--locations` and `--exclude` arguments override those settings locally. See [the 2025 settings](./2025/util2/pocketSchedule.json) for an example. JSON settings require KonOpas tools 0.9.10 or newer.
 
 The local year commands download CSV anonymously by default. No Google sign-in, Desktop OAuth JSON, or per-operator setup is needed, but every source must allow anonymous downloads. Making a spreadsheet anonymously readable exposes the source data, not just the columns used by the guide.
 
@@ -32,7 +34,7 @@ node ".\$year\util2\index.js" --google-oauth-client "$env:LOCALAPPDATA\konopas\g
 
 Keep the client JSON outside Git. The option is only for local generation; the web publisher uses its own Web OAuth client.
 
-The launchers and authenticated cloud publisher use the same [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.9). When upgrading, update the release tarball pin and lockfile in both [`scripts/`](./scripts/) and [`CloudFormation/konopas-publish/src/`](./CloudFormation/konopas-publish/src/). Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
+The launchers and authenticated cloud publisher use the same [published KonOpas tools package](https://github.com/dpmott/konopas/releases/tag/v0.9.10). When upgrading, update the release tarball pin and lockfile in both [`scripts/`](./scripts/) and [`CloudFormation/konopas-publish/src/`](./CloudFormation/konopas-publish/src/). Spreadsheet settings, room presets, and vendor HTML generation stay in StarbaseIndy.
 
 To check for dependency updates, run `npm outdated --prefix .\scripts` from the repository root.
 
@@ -68,7 +70,7 @@ Use the ID between `/d/` and `/edit` in the new Google Sheets URL. The command d
 The command needs only Node.js and refuses to overwrite an existing year. It writes static pages from [`scripts/templates/year/`](./scripts/templates/year/), a year-specific publishing URL and KonOpas ID, empty data files, and launchers for the shared tools. Commit the generated files after editing and testing them; GitHub Pages does not run the command. Editing a template affects future years only.
 
 1. Fill in dates, venue, and other event details in the new `index.html`. Add this year's vendor content, presenter photos, map, and QR code as needed. No content or media is copied from last year.
-2. Follow [Run the event utilities](#run-the-event-utilities) to replace the empty program and people files with spreadsheet data. For a pocket schedule, set any event-specific room filters in `util2/genPocketSchedule.sh` or pass them as arguments.
+2. Follow [Run the event utilities](#run-the-event-utilities) to replace the empty program and people files with spreadsheet data. Add `util2/pocketSchedule.json` only if you need to set the pocket schedule's room order or exclusions.
 3. Commit the new year's `util2/config.json` to the publishing branch, then [register the convention and year](./CloudFormation/README.md#writing-the-configuration) with the publishing Lambda. The spreadsheet settings are read from Git; registering a year or changing its spreadsheet settings does not require a stack deployment.
 4. Review the guide, then check it on GitHub Pages at `https://starbaseindy.github.io/StarbaseIndy/YYYY/`. The year's `publish.html` opens the publisher: sign in with Google, grant access to the configured sheets if prompted, and explicitly click **Publish guide**. The source spreadsheet can be private, but the generated guide is public.
 

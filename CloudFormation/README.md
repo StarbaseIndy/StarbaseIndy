@@ -131,5 +131,9 @@ The publisher runs the same pinned KonOpas generator as the local utilities and 
 
 Use the staged HTTPS `/publish?convention=NAME&year=YYYY` URL. The `convention` and `year` must match the `reponame` and `subdir` in the registration. A `GET` opens the sign-in page and never publishes. Select **Sign in and grant spreadsheet access** on first use; Picker shows only configured spreadsheets. Once granted, use **Sign in with existing access**, then explicitly click **Publish guide**. A successful changed publish creates one `Scripted publish.` commit. An unchanged publish creates none.
 
+The publish result reports room overlaps and participant double-bookings, even if no commit was needed. Room overlaps include the same guidance as the pocket-schedule CLI; conflicts do not block publishing.
+
+On every publish, Lambda renders `pocketSchedule.html` from the same program data. It uses the `locations` and `exclude` settings from the year's `util2/pocketSchedule.json` at the target commit if present, or the default room settings otherwise. A missing or changed pocket schedule is included in the same commit as the guide data and refreshes the app-cache timestamp, even when the guide data itself is unchanged. If all outputs already match, no commit is created. The publisher conflict report still checks all rooms, including those excluded from the pocket schedule.
+
 Verify that an editor can publish in both modes, a viewer only in `readers`, and an unshared or revoked user in neither. Verify that a request with no authenticated session cannot publish and that an unsigned request cannot register a year. Test against a disposable GitHub repository, not the live guide.
 

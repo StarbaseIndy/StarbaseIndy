@@ -18,15 +18,30 @@ async function loadPublishTarget(config) {
 
 async function updateKonopasFiles({ repo, subdir, main, ref, sheets }, accessToken) {
   const generated = await generateData(sheets, accessToken);
+  const { content } = generated.find(file => file.name === 'program.js');
+  const program = JSON.parse(content.slice('var program = '.length, -1));
+  const { getScheduleReport } = require('konopas-tools/scheduleConflicts.js');
+  const scheduleReport = getScheduleReport(program);
   const files = generated.map(({ name, content }) => ({ path: `${subdir}data/${name}`, content }));
   const { items: yearEntries } = await repo.contents(subdir.replace(/\/$/, '')).fetch({ ref });
+  const existing = new Set(yearEntries.map(entry => entry.path));
   const dataDir = yearEntries.find(entry => entry.name === 'data' && entry.type === 'dir');
-  const dataEntries = dataDir ? (await repo.contents(dataDir.path).fetch({ ref })).items : [];
-  const current = await Promise.all(files.map(file => dataEntries.some(entry => entry.path === file.path)
+  const settingsPath = `${subdir}util2/pocketSchedule.json`;
+  const [dataEntries, utilEntries] = await Promise.all([
+    dataDir ? repo.contents(dataDir.path).fetch({ ref }).then(result => result.items) : [],
+    repo.contents(`${subdir}util2`).fetch({ ref }).then(result => result.items)
+  ]);
+  for (const entry of dataEntries) existing.add(entry.path);
+  const { parsePocketScheduleSettings, renderPocketSchedule } = require('konopas-tools/pocketSchedule.js');
+  const settings = utilEntries.some(entry => entry.path === settingsPath && entry.type === 'file')
+    ? parsePocketScheduleSettings(await repo.contents(settingsPath).read({ ref }))
+    : {};
+  files.push({ path: `${subdir}pocketSchedule.html`, content: renderPocketSchedule(program, settings).html });
+  const current = await Promise.all(files.map(file => existing.has(file.path)
     ? repo.contents(file.path).read({ ref })
     : null));
   if (files.every((file, index) => file.content === current[index])) {
-    return false;
+    return { changed: false, scheduleReport };
   }
 
   const manifestPath = `${subdir}konopas.appcache`;
@@ -53,7 +68,7 @@ async function updateKonopasFiles({ repo, subdir, main, ref, sheets }, accessTok
 
   await main.update({ sha: commit.sha });
   console.log('Done!');
-  return true;
+  return { changed: true, scheduleReport };
 }
 
 module.exports = {
